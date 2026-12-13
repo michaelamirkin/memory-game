@@ -25,8 +25,14 @@
 | `README.md` | תיאור הפרויקט |
 | `PRD.md` | התוכנית ומסמך הדרישות |
 | `CLAUDE.md` | הנחיות קבועות לסוכן |
-| `public/` | קבצי המשחק |
+| `public/` | קבצי המשחק (`index.html`, `style.css`, `app.js`, `game.js`, `firebase.js`) |
 | `firebase.json`, `firestore.rules` | הגדרות Firebase ו-Security Rules |
+
+## הרצה מקומית
+```bash
+python3 -m http.server -d public 8000
+```
+ופותחים את http://localhost:8000. עד שיחובר Firebase, התוצאות נשמרות רק בדפדפן (לוח מובילים מקומי).
 
 ## הגדרה ופריסה
 1. ליצור פרויקט ב-[Firebase Console](https://console.firebase.google.com).

@@ -76,8 +76,10 @@ HTML/CSS/JavaScript רגיל (ES modules), בלי framework ובלי שלב buil
 public/
   index.html          – כל המסכים
   style.css           – עיצוב ורספונסיביות
-  app.js              – לוגיקת המשחק וניהול מסכים
-  firebase.js         – init, התחברות, saveScore, getLeaderboard
+  app.js              – ממשק, ניהול מסכים ואירועים
+  game.js             – לוגיקת משחק טהורה (ערבוב, ניקוד, בדיקת כינוי)
+  firebase.js         – שכבת נתונים: signIn, saveScore, getLeaderboard
+                        (כרגע שמירה מקומית ב-localStorage, בהמשך Firestore – אותו ממשק)
   firebase-config.js  – ה-config הציבורי של אפליקציית ה-Web
 firebase.json, .firebaserc, firestore.rules
 .github/workflows/firebase-hosting.yml   – פריסה אוטומטית (אופציונלי)
@@ -95,11 +97,11 @@ README.md, PRD.md, CLAUDE.md
 4. לרשום Web App ולהעתיק את ה-config ל-`public/firebase-config.js`.
 
 ## 10. שלבי עבודה (שלב ג')
-1. שלד HTML/CSS ולוגיקת משחק מקומית (בלי Firebase).
-2. מסך פתיחה, כינוי, מסך סיום וניקוד.
+1. ✅ שלד HTML/CSS ולוגיקת משחק מקומית (בלי Firebase).
+2. ✅ מסך פתיחה, כינוי, מסך סיום וניקוד (לוח מובילים מקומי זמני).
 3. חיבור Firebase: התחברות אנונימית, שמירת תוצאה, לוח מובילים.
 4. Security Rules ו-`firebase.json`.
-5. רספונסיביות ובדיקות במחשב ובטלפון.
+5. ✅ רספונסיביות ובדיקות במחשב ובטלפון (ייבדק שוב אחרי חיבור Firebase).
 6. פריסה ל-Firebase Hosting, עדכון README עם הקישור, שיתוף ב-Padlet.
 
 ## 11. בדיקות
