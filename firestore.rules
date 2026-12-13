@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// Security Rules למשחק הזיכרון.
+// ברירת מחדל: הכול חסום. פתוח רק: קריאה של לוח המובילים, ויצירה של תוצאה תקינה ע"י משתמש מחובר.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /scores/{scoreId} {
+      // לוח מובילים משותף – כולם יכולים לקרוא.
+      allow read: if true;
+
+      // יצירת תוצאה: רק משתמש מחובר (אנונימי), רק בשמו, ורק עם הנתונים המותרים.
+      allow create: if request.auth != null && isValidScore(request.resource.data);
+
+      // אי אפשר לשנות או למחוק תוצאות.
+      allow update, delete: if false;
+    }
+
+    // כל שאר הנתיבים חסומים.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+
+  function isValidScore(d) {
+    let fields = ['uid', 'nickname', 'moves', 'seconds', 'score', 'createdAt'];
+    let raw = 1000 - (d.moves - 8) * 20 - d.seconds;
+    return d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+      && d.uid == request.auth.uid
+      && d.nickname is string && d.nickname.size() >= 2 && d.nickname.size() <= 16
+      && d.moves is int && d.moves >= 8 && d.moves <= 500
+      && d.seconds is int && d.seconds >= 1 && d.seconds <= 3600
+      && d.score is int
+      // הניקוד חייב להתאים לנוסחה – אי אפשר לשלוח ניקוד שרירותי.
+      && ((raw > 0 && d.score == raw) || (raw <= 0 && d.score == 0))
+      && d.createdAt == request.time;
+  }
+}
