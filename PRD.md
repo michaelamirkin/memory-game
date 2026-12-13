@@ -51,6 +51,7 @@ score = max(0, 1000 − (moves − 8) × 20 − seconds)
   - המסמך מכיל בדיוק את השדות שבטבלה
   - הטיפוסים והטווחים תקינים כמו בטבלה
   - `createdAt == request.time`
+  - הניקוד תואם לנוסחה (אי אפשר לשלוח ניקוד שרירותי)
 - `update` ו-`delete` – אסורים.
 - כל שאר הנתיבים – חסומים.
 
@@ -71,23 +72,23 @@ score = max(0, 1000 − (moves − 8) × 20 − seconds)
 - כפתורים ואזורי מגע בגודל 44px לפחות. נגישות בסיסית: `<button>` אמיתיים, `aria-label`, ניגודיות טובה.
 
 ## 8. טכנולוגיות ומבנה קבצים
-HTML/CSS/JavaScript רגיל (ES modules), בלי framework ובלי שלב build. Firebase Web SDK מודולרי מ-CDN.
+HTML/CSS/JavaScript רגיל (ES modules), בלי framework ובלי שלב build. Firebase Web SDK מודולרי 13.5.0 מ-CDN (app, auth, firestore בלבד – בלי Analytics).
 ```
 public/
   index.html          – כל המסכים
   style.css           – עיצוב ורספונסיביות
   app.js              – ממשק, ניהול מסכים ואירועים
   game.js             – לוגיקת משחק טהורה (ערבוב, ניקוד, בדיקת כינוי)
-  firebase.js         – שכבת נתונים: signIn, saveScore, getLeaderboard
-                        (כרגע שמירה מקומית ב-localStorage, בהמשך Firestore – אותו ממשק)
+  firebase.js         – שכבת נתונים: signIn, saveScore, getLeaderboard (Firebase)
+  local-store.js      – גיבוי ב-localStorage כש-Firebase לא נטען (אופליין)
   firebase-config.js  – ה-config הציבורי של אפליקציית ה-Web
 firebase.json, .firebaserc, firestore.rules
-.github/workflows/firebase-hosting.yml   – פריסה אוטומטית (אופציונלי)
+.github/workflows/firebase-deploy.yml    – פריסה אוטומטית של Hosting ו-Rules
 README.md, PRD.md, CLAUDE.md
 ```
 
 ## 9. פריסה (ללא התקנות מקומיות)
-- **מומלץ:** GitHub Action (`FirebaseExtended/action-hosting-deploy`) עם secret בשם `FIREBASE_SERVICE_ACCOUNT` – פריסה בכל push ל-main.
+- **מומלץ:** GitHub Action (`.github/workflows/firebase-deploy.yml`) שמריץ `firebase-tools deploy --only hosting,firestore:rules` עם secret בשם `FIREBASE_SERVICE_ACCOUNT` – פריסה בכל push ל-main. בלי ה-secret ה-workflow מדלג עם אזהרה.
 - **חלופה:** `npx firebase-tools deploy` מתוך סשן Claude Code בענן עם טוקן.
 
 ### מה צריך להגדיר בקונסולת Firebase
@@ -99,9 +100,9 @@ README.md, PRD.md, CLAUDE.md
 ## 10. שלבי עבודה (שלב ג')
 1. ✅ שלד HTML/CSS ולוגיקת משחק מקומית (בלי Firebase).
 2. ✅ מסך פתיחה, כינוי, מסך סיום וניקוד (לוח מובילים מקומי זמני).
-3. חיבור Firebase: התחברות אנונימית, שמירת תוצאה, לוח מובילים.
-4. Security Rules ו-`firebase.json`.
-5. ✅ רספונסיביות ובדיקות במחשב ובטלפון (ייבדק שוב אחרי חיבור Firebase).
+3. ✅ חיבור Firebase: התחברות אנונימית, שמירת תוצאה, לוח מובילים משותף.
+4. ✅ Security Rules, `firebase.json`, `.firebaserc` ו-workflow לפריסה.
+5. ✅ רספונסיביות ובדיקות במחשב ובטלפון.
 6. פריסה ל-Firebase Hosting, עדכון README עם הקישור, שיתוף ב-Padlet.
 
 ## 11. בדיקות

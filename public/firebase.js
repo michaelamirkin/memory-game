@@ -1,43 +1,76 @@
-// שכבת הנתונים של המשחק.
-// כרגע: שמירה מקומית בדפדפן (localStorage) עד שה-config של Firebase יהיה מוכן.
-// בהמשך: התחברות אנונימית, שמירה ל-Firestore ולוח מובילים משותף – באותו ממשק בדיוק,
-// כך ש-app.js לא ישתנה.
+// שכבת הנתונים של המשחק: הזדהות אנונימית, שמירת תוצאות ב-Firestore ולוח מובילים משותף.
+// אם אי אפשר לטעון את Firebase (למשל אופליין) – חוזרים לשמירה מקומית (local-store.js).
 
-const LOCAL_KEY = 'memory-game:local-scores';
+import { firebaseConfig } from './firebase-config.js';
+import * as local from './local-store.js';
+
+const SDK = 'https://www.gstatic.com/firebasejs/13.5.0';
 const LEADERBOARD_SIZE = 10;
 
-/** האם מחוברים ללוח משותף (Firebase). */
-export const isShared = false;
+let fb = null; // { auth, db, sdk } כשמחוברים ל-Firebase
+let signInPromise = null;
 
-/** התחברות (אנונימית ב-Firebase). מקומית אין מה לעשות. */
-export async function signIn() {
-  return null;
-}
-
-function readLocal() {
+const ready = (async () => {
   try {
-    const list = JSON.parse(localStorage.getItem(LOCAL_KEY) ?? '[]');
-    return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
+    const [app, auth, firestore] = await Promise.all([
+      import(`${SDK}/firebase-app.js`),
+      import(`${SDK}/firebase-auth.js`),
+      import(`${SDK}/firebase-firestore.js`),
+    ]);
+    const firebaseApp = app.initializeApp(firebaseConfig);
+    fb = { auth: auth.getAuth(firebaseApp), db: firestore.getFirestore(firebaseApp), sdk: { ...auth, ...firestore } };
+  } catch (err) {
+    console.warn('Firebase לא נטען – עוברים למצב מקומי.', err);
   }
+})();
+
+/** האם התוצאות נשמרות בלוח משותף (Firebase) או רק במכשיר. */
+export async function isShared() {
+  await ready;
+  return fb !== null;
 }
 
-function sortScores(list) {
-  return [...list].sort(
-    (a, b) => b.score - a.score || a.moves - b.moves || a.seconds - b.seconds || a.createdAt - b.createdAt,
-  );
+/** התחברות אנונימית (פעם אחת לכל טעינה; Firebase זוכר את המשתמש בין ביקורים). */
+export async function signIn() {
+  await ready;
+  if (!fb) return null;
+  if (!signInPromise) {
+    const { auth, sdk } = fb;
+    signInPromise = auth.authStateReady()
+      .then(() => auth.currentUser ?? sdk.signInAnonymously(auth).then((c) => c.user))
+      .catch((err) => {
+        signInPromise = null; // לאפשר ניסיון חוזר
+        throw err;
+      });
+  }
+  return signInPromise;
 }
 
-/** שומר תוצאה. מחזיר את המזהה שלה. */
+/** שומר תוצאה ומחזיר את המזהה שלה. */
 export async function saveScore({ nickname, moves, seconds, score }) {
-  const entry = { id: crypto.randomUUID(), nickname, moves, seconds, score, createdAt: Date.now() };
-  const list = sortScores([...readLocal(), entry]).slice(0, 50);
-  localStorage.setItem(LOCAL_KEY, JSON.stringify(list));
-  return entry.id;
+  await ready;
+  if (!fb) return local.saveScore({ nickname, moves, seconds, score });
+  const user = await signIn();
+  const { db, sdk } = fb;
+  const ref = await sdk.addDoc(sdk.collection(db, 'scores'), {
+    uid: user.uid,
+    nickname,
+    moves,
+    seconds,
+    score,
+    createdAt: sdk.serverTimestamp(),
+  });
+  return ref.id;
 }
 
 /** מחזיר את 10 התוצאות הטובות ביותר. */
 export async function getLeaderboard() {
-  return sortScores(readLocal()).slice(0, LEADERBOARD_SIZE);
+  await ready;
+  if (!fb) return local.getLeaderboard();
+  const { db, sdk } = fb;
+  const q = sdk.query(sdk.collection(db, 'scores'), sdk.orderBy('score', 'desc'), sdk.limit(LEADERBOARD_SIZE));
+  const snap = await sdk.getDocs(q);
+  return snap.docs
+    .map((d) => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => b.score - a.score || a.moves - b.moves || a.seconds - b.seconds);
 }

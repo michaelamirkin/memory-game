@@ -187,7 +187,7 @@ async function finish() {
 
   try {
     state.lastScoreId = await saveScore({ nickname: state.nickname, moves: state.moves, seconds, score });
-    els.saveStatus.textContent = isShared ? '✔ התוצאה נשמרה בלוח המובילים.' : '✔ התוצאה נשמרה במכשיר הזה.';
+    els.saveStatus.textContent = (await isShared()) ? '✔ התוצאה נשמרה בלוח המובילים.' : '✔ התוצאה נשמרה במכשיר הזה (אין חיבור ללוח המשותף).';
     els.saveStatus.classList.add('ok');
   } catch (err) {
     console.error(err);
@@ -199,18 +199,20 @@ async function finish() {
 // ---------- לוח מובילים ----------
 
 async function renderLeaderboard() {
-  els.lbNote.textContent = isShared ? '' : 'מצב מקומי: מוצגות רק תוצאות מהמכשיר הזה. לוח משותף יתווסף בקרוב.';
   els.lbBody.replaceChildren();
   els.lbEmpty.hidden = true;
+  els.lbNote.textContent = 'טוען…';
   let rows;
   try {
     rows = await getLeaderboard();
   } catch (err) {
     console.error(err);
-    els.lbEmpty.textContent = 'לא הצלחנו לטעון את לוח המובילים.';
+    els.lbNote.textContent = '';
+    els.lbEmpty.textContent = 'לא הצלחנו לטעון את לוח המובילים. בדקו את החיבור ונסו שוב.';
     els.lbEmpty.hidden = false;
     return;
   }
+  els.lbNote.textContent = (await isShared()) ? '' : 'אין חיבור ללוח המשותף – מוצגות רק תוצאות מהמכשיר הזה.';
   els.lbEmpty.textContent = 'עדיין אין תוצאות. היו הראשונים!';
   els.lbEmpty.hidden = rows.length > 0;
   rows.forEach((r, i) => {
