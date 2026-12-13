@@ -5,7 +5,9 @@
 
 הפרויקט נבנה כמטלת קורס בעזרת **Claude Code** בסביבת ענן, עם **GitHub** לניהול גרסאות ו-**Firebase** לנתונים ולפרסום.
 
-🔗 **שחקו עכשיו:** https://memory-game-9a2ee.web.app _(פעיל אחרי הפריסה הראשונה)_
+🎮 **שחקו עכשיו:** https://memory-game-9a2ee.web.app
+
+📂 **קוד המקור:** https://github.com/michaelamirkin/memory-game
 
 ## תכונות
 - מסך פתיחה עם הוראות
@@ -37,6 +39,8 @@ python3 -m http.server -d public 8000
 
 ## הגדרה ופריסה
 הפרויקט מחובר לפרויקט Firebase `memory-game-9a2ee` (Anonymous Auth ו-Firestore מופעלים).
+
+> חשוב: ב-Firebase Console → Authentication → Sign-in method צריך להפעיל את **Anonymous** (Enable). בלי זה התוצאות לא נשמרות בלוח המובילים.
 
 ### פריסה אוטומטית (פעם אחת להגדיר)
 1. Firebase Console → ⚙️ Project settings → **Service accounts** → **Generate new private key** (יורד קובץ JSON).
